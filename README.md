@@ -45,11 +45,7 @@ The IF Condition routes requests based on priority:
 
 ## Workflow Screenshot
 
-The following screenshot shows the n8n workflow structure and connected automation nodes.
-
-Add your workflow screenshot here:
-
-`customersupport.png`
+![AI Customer Support Workflow](customersupport.png)
 
 ### Workflow Explanation
 
