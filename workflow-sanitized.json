@@ -1,0 +1,349 @@
+{
+  "name": "AI-Based Customer Support Chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "customer-support",
+        "options": {}
+      },
+      "id": "0f7775b1-65a1-4d0e-86c4-4f4b61971680",
+      "name": "Customer Query Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e3d241cd-5214-4e4c-a3dd-670ba4620c84",
+              "name": "customer_name",
+              "value": "={{$json.body.customer_name}}",
+              "type": "string"
+            },
+            {
+              "id": "73c17234-42e1-4bae-8b7a-eeb9fa005c14",
+              "name": "customer_email",
+              "value": "={{$json.body.customer_email}}",
+              "type": "string"
+            },
+            {
+              "id": "19bbcc10-0213-41ba-a441-0e5219f2b575",
+              "name": "customer_query",
+              "value": "={{$json.body.customer_query}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5c5082eb-55bc-45e7-8ecc-4f55153af9e7",
+      "name": "Normalize Customer Query",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are a professional and friendly customer support assistant.\n\nCustomer Name: {{$json.customer_name}}\nCustomer Query: {{$json.customer_query}}\n\nInstructions:\n1. Understand the customer's question.\n2. Provide a helpful and simple answer.\n3. If the query is urgent or involves a complaint, mark it as Urgent.\n4. If you cannot confidently answer, recommend human support.\n\nReturn your response in JSON format:\n{\n  \"response\": \"Your answer\",\n  \"priority\": \"Normal or Urgent\",\n  \"category\": \"Billing, Technical, General, or Other\"\n}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "0ec71546-fadc-4a73-adf7-62751eb3518f",
+      "name": "AI Customer Support Assistant",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "let aiText = $json.output[0].content[0].text;\n\naiText = aiText\n  .replace(/```json/gi, \"\")\n  .replace(/```/g, \"\")\n  .trim();\n\nconst result = JSON.parse(aiText);\nconst customer = $(\"Normalize Customer Query\").first().json;\n\nreturn {\n  json: {\n    ...customer,\n    AI_response: result.response,\n    priority: result.priority,\n    category: result.category\n  }\n};"
+      },
+      "id": "b25cfe99-3726-4fa4-8ce3-f5dd5bb04e34",
+      "name": "Parse AI Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_TAB_NAME",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer_name": "={{$json.customer_name}}",
+            "customer_email": "={{$json.customer_email}}",
+            "customer_query": "={{$json.customer_query}}",
+            "AI_response": "={{ $json.AI_response }}",
+            "priority": "={{ $json.priority }}",
+            "category": "={{ $json.category }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_email",
+              "displayName": "customer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_query",
+              "displayName": "customer_query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI_response",
+              "displayName": "AI_response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "73fa8967-629a-42ca-9518-00b21e5e81a3",
+      "name": "Save Customer Support Ticket",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e07620fa-dab7-45ef-a273-f46d80968b16",
+              "leftValue": "={{ $('Parse AI Response').item.json.priority }}",
+              "rightValue": "Urgent",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "fed9fc94-16c6-460c-ac1b-8f18a521e720",
+      "name": "Check Query Priority",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1248,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_SUPPORT_EMAIL",
+        "subject": "Urgent Customer Support Request",
+        "emailType": "text",
+        "message": "=An urgent customer query requires attention.\n\nCustomer: {{ $('Parse AI Response').item.json.customer_name }}\nEmail: {{ $('Parse AI Response').item.json.customer_email }}\nQuery: {{ $('Parse AI Response').item.json.customer_query }}\n\nPlease review and respond as soon as possible.",
+        "options": {}
+      },
+      "id": "42a115a6-11db-4f0a-b011-4893d33d3ab6",
+      "name": "Notify Human Support",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1472,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Parse AI Response').item.json.customer_email }}",
+        "subject": "Your Support Request – Response",
+        "emailType": "text",
+        "message": "=Thank you for contacting our support team.\n\n{{ $('Parse AI Response').item.json.AI_response }}\n\nIf you need further assistance, please let us know.\n\nRegards,\nCustomer Support Team",
+        "options": {}
+      },
+      "id": "5bd53dbc-5a64-4c9f-ab7c-3df176498fd0",
+      "name": "Send Customer Support Reply",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1472,
+        80
+      ]
+    }
+  ],
+  "connections": {
+    "Customer Query Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Customer Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Customer Query": {
+      "main": [
+        [
+          {
+            "node": "AI Customer Support Assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Customer Support Assistant": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Response": {
+      "main": [
+        [
+          {
+            "node": "Save Customer Support Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Customer Support Ticket": {
+      "main": [
+        [
+          {
+            "node": "Check Query Priority",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Query Priority": {
+      "main": [
+        [
+          {
+            "node": "Notify Human Support",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Customer Support Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Human Support": {
+      "main": [
+        []
+      ]
+    },
+    "Send Customer Support Reply": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "tags": []
+}
