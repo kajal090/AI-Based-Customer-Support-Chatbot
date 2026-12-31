@@ -1,47 +1,121 @@
 # AI-Based Customer Support Chatbot
 
-An n8n workflow that receives customer queries through a webhook, uses an AI model to draft a response and classify the request, saves the ticket to Google Sheets, and routes urgent requests to human support.
+## 1. Project Overview
 
-## Workflow
+This project is an AI-based customer support automation workflow built using **n8n, OpenAI GPT-4o-mini, Google Sheets, Gmail, and JavaScript**.
 
-Customer Query Webhook → Normalize Customer Query → AI Customer Support Assistant → Parse AI Response → Save Customer Support Ticket → Check Query Priority
+The main purpose of this project is to automate the initial customer support process by analyzing customer queries, generating AI-based responses, categorizing support requests, and notifying human support when a query is marked as urgent.
 
-- **Urgent:** Notify Human Support
-- **Normal:** Send Customer Support Reply
+## 2. Problem Statement
 
-## Tools Used
+Businesses often receive multiple customer support requests related to billing, technical issues, delivery problems, and general inquiries.
 
-- n8n Cloud
-- OpenAI GPT-4o-mini
-- Google Sheets
-- Gmail
-- Postman (for webhook testing)
+Manually reviewing every request, preparing responses, identifying urgent complaints, and maintaining support records can be time-consuming.
 
-## Input Fields
+### Our Solution
 
-- `customer_name`
-- `customer_email`
-- `customer_query`
+To address this problem, I developed an AI-based customer support workflow using n8n and OpenAI.
 
-## AI Output Fields
+The workflow receives customer queries through a webhook, analyzes them using AI, generates a response, classifies their priority, and stores the support ticket in Google Sheets.
 
-- `AI_response`
-- `priority` (`Normal` or `Urgent`)
-- `category` (`Billing`, `Technical`, `General`, or `Other`)
+If a query is classified as Urgent, the workflow sends an email notification to human support. For Normal queries, it sends the AI-generated response to the customer through Gmail.
 
-## Repository Files
+The objective is to reduce repetitive manual work and make the initial customer support process more organized and efficient.
 
-- `workflow-sanitized.json` — sanitized workflow export for portfolio review.
-- `screenshots/` — add screenshots of the workflow and successful test executions (with personal information hidden).
+## 3. Technologies Used
 
-## Setup Notes
+- **n8n:** Workflow automation
+- **OpenAI GPT-4o-mini:** AI-based query analysis and response generation
+- **JavaScript:** Parsing AI-generated JSON responses
+- **Google Sheets:** Storing customer support tickets
+- **Gmail:** Sending customer replies and urgent support notifications
+- **Webhook:** Receiving customer queries
+- **Postman:** Testing webhook requests
 
-This is a portfolio/demo workflow, not a production deployment. Before running an imported copy:
+## 4. Workflow Architecture
 
-1. Import the JSON into n8n.
-2. Connect your own OpenAI, Google Sheets, and Gmail credentials.
-3. Replace `YOUR_GOOGLE_SHEET_ID`, `YOUR_SHEET_TAB_NAME`, and `YOUR_SUPPORT_EMAIL`.
-4. Confirm the Google Sheet has these columns: `customer_name`, `customer_email`, `customer_query`, `AI_response`, `priority`, `category`.
-5. Test both Normal and Urgent routes with sample data before using it.
+The workflow is designed with the following sequence:
 
-Credentials and private execution data have intentionally been excluded from this public workflow file.
+Webhook → Edit Fields → OpenAI → Code (JavaScript) → Google Sheets → IF Condition
+
+The IF Condition routes requests based on priority:
+
+- **True (Urgent):** Notify Human Support through Gmail.
+- **False (Normal):** Send Customer Support Reply through Gmail.
+
+## Workflow Screenshot
+
+The following screenshot shows the n8n workflow structure and connected automation nodes.
+
+Add your workflow screenshot here:
+
+`customersupport.png`
+
+### Workflow Explanation
+
+1. **Customer Query Webhook:** Receives customer details such as name, email, and query.
+2. **Normalize Customer Query:** Organizes incoming customer information into structured fields.
+3. **AI Customer Support Assistant:** Analyzes the customer's query and generates a response with priority and category.
+4. **Parse AI Response:** Uses JavaScript to parse the AI-generated JSON response.
+5. **Save Customer Support Ticket:** Stores customer details, AI response, priority, and category in Google Sheets.
+6. **Check Query Priority:** Checks whether the query is classified as Urgent or Normal.
+7. **Notify Human Support:** Sends an email notification to the support team for urgent queries.
+8. **Send Customer Support Reply:** Sends the AI-generated response to the customer for normal queries.
+
+## 5. Query Classification
+
+The AI model classifies customer support requests into the following categories:
+
+### Priority
+
+- **Urgent:** Queries involving urgent issues or complaints that require human attention.
+- **Normal:** General queries that can receive an initial AI-generated response.
+
+### Query Categories
+
+- **Billing:** Payment and billing-related questions.
+- **Technical:** Technical issues or troubleshooting requests.
+- **General:** General customer inquiries.
+- **Other:** Queries that do not fit into the above categories.
+
+The AI also generates a response to help address the customer's query.
+
+## 6. Testing and Validation
+
+The workflow was tested using sample customer queries through Postman and n8n Cloud.
+
+The following components were configured and tested:
+
+- Webhook-based customer query collection
+- AI-based response generation
+- Priority and category classification
+- JavaScript JSON parsing
+- Google Sheets ticket storage
+- Gmail integration for support communication
+- Conditional routing for urgent and normal queries
+
+Sample requests were used to check the workflow execution.
+
+## 7. Project Status
+
+The workflow has been configured in n8n Cloud and tested using sample requests.
+
+It is a practical portfolio project and has not been deployed as an active production customer support system.
+
+## 8. Key Learning Outcomes
+
+Through this project, I gained practical experience with:
+
+- Building AI-powered automation workflows using n8n
+- Integrating OpenAI models into customer support workflows
+- Working with webhooks and structured JSON data
+- Writing JavaScript in n8n Code Nodes
+- Connecting Google Sheets and Gmail
+- Implementing conditional logic and priority-based routing
+- Testing webhook integrations using Postman
+
+## Author
+
+**AI-Based Customer Support Chatbot**
+
+Built as a practical project to explore AI-powered customer support automation using n8n and OpenAI.
